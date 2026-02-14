@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебе ❤️</title>
+    <style>
+        body {
+            background-color: #ffe6eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+        }
+
+        .peeking-cat {
+            position: fixed;
+            right: 25%; 
+            bottom: 10%;
+            z-index: 1000;
+            transition: all 0.5s ease;
+        }
+
+        .peeking-cat img {
+            width: 140px; 
+            height: auto;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1));
+        }
+
+        @media (max-width: 800px) {
+            .peeking-cat {
+                right: 5%; 
+                bottom: 5%;
+            }
+            .peeking-cat img { width: 100px; }
+        }
+
+        .text-header {
+            z-index: 100;
+            position: relative;
+            height: 100px;
+        }
+
+        h1 { color: #d81b60; font-size: 26px; margin: 0; }
+        small { display: block; margin-top: 8px; color: #a04060; font-size: 16px; }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background-color: #ff8fa3; 
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 15px 35px rgba(216, 27, 96, 0.2);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .envelope-wrapper::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 0; height: 0;
+            border-left: 140px solid #ffadbb;
+            border-right: 140px solid #ffadbb;
+            border-top: 90px solid transparent;
+            border-bottom: 90px solid #ffadbb;
+            border-radius: 0 0 15px 15px;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0; width: 0; height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #ff7a91;
+            z-index: 50;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+        }
+
+        .heart-seal {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 50px;
+            z-index: 60;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .letter-content {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 230px;
+            height: 140px;
+            background: white;
+            z-index: 30;
+            transition: transform 0.8s ease, opacity 0.5s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 5px;
+            opacity: 0;
+        }
+
+        .letter-content img { width: 70%; height: auto; }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 5;
+        }
+
+        .envelope-wrapper.open .letter-content {
+            transform: translate(-50%, -100px);
+            opacity: 1;
+        }
+
+        .button-group { 
+            margin-top: 30px; 
+            z-index: 110; 
+            display: flex; 
+            flex-direction: row; 
+            justify-content: center; 
+            gap: 15px;
+        }
+
+        .btn {
+            width: 150px; height: 50px; border-radius: 25px; border: none;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none;
+        }
+
+        #yesBtn, .next-btn { background: #ff4d8d; color: white; }
+        #noBtn { background: white; color: #888; border: 1px solid #ddd; }
+
+        .progress-container {
+            width: 250px; height: 12px; background: #ffccd5;
+            border-radius: 10px; margin: 15px auto; display: none; overflow: hidden;
+        }
+        .progress-bar { height: 100%; width: 0%; background: #ff4d8d; transition: 0.2s; }
+
+        /* ЭКРАНЫ ФИНАЛА */
+        .final-screen { display: none; z-index: 200; flex-direction: column; align-items: center; transition: opacity 0.5s; }
+
+        .final-header {
+            font-size: 24px;
+            color: #d81b60;
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 0 20px;
+            line-height: 1.3;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .magic-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            border-radius: 40px;
+            width: 85%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid #ffffff;
+            box-shadow: 0 20px 40px rgba(216, 27, 96, 0.15);
+            position: relative;
+        }
+
+        .divider {
+            width: 50px;
+            height: 3px;
+            background: #ff8fa3;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+
+        .magic-card p {
+            font-size: 19px;
+            color: #555;
+            line-height: 1.6;
+            margin: 0;
+            font-style: italic;
+            text-align: center;
+            font-family: 'Georgia', serif;
+        }
+
+        .cat-gif-top {
+            width: 180px; 
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 5px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+        }
+
+        .sparkles {
+            font-size: 22px;
+            margin-top: 10px;
+            display: block;
+        }
+
+        .heart-particle-final {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.6; 
+            animation: flySlightlySideways linear forwards;
+        }
+
+        @keyframes flySlightlySideways {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            50% { transform: translateY(-50vh) translateX(30px) rotate(45deg); }
+            100% { transform: translateY(-110vh) translateX(-20px) rotate(90deg); opacity: 0; }
+        }
+
+        .heart-particle-click { 
+            position: absolute; pointer-events: none; z-index: 1000; animation: floatUpClick 1.5s forwards; 
+        }
+
+        @keyframes floatUpClick {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-250px) scale(2); opacity: 0; }
+        }
+
+        .shake { animation: shake 0.3s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="peeking-cat" id="peekingCat">
+        <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeG5yaHRlNGpreHo3eW53b2VpenducW03cHFtYTZsYWpvdnNxNXZpdCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/EdWv4MjHi6nGh45jPg/giphy.gif" alt="cat">
+    </div>
+
+    <div class="container" id="gameScreen">
+        <div class="text-header">
+            <h1 id="mainTitle">Тобі секретний лист! 💌</h1>
+            <small id="subTitle">Він запечатаний магією...</small>
+        </div>
+        
+        <div class="envelope-wrapper" id="envWrapper">
+            <div class="envelope-flap" id="flap">
+                <div class="heart-seal" id="seal">❤️</div>
+            </div>
+            <div class="letter-content" id="letter">
+                <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExajkzOTdsZGs5bzhyeTlmcW5nNTQ2MjIwMXkyOHF5cWNhaHUxdTJibCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/qWsqqIgFsCrul1kgVg/giphy.gif">
+            </div>
+        </div>
+
+        <div class="progress-container" id="progressBox">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn" id="yesBtn" onclick="handleTap(event)">Відкрити ❤️</button>
+            <button class="btn" id="noBtn" onmouseover="moveNoBtn()">Не-а</button>
+        </div>
+
+        <audio id="bgMusic">
+            <source src="videoplayback.mp4" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <div class="container final-screen" id="finalScreen">
+        <h1>Ура! Вийшло! 😍</h1>
+        <div style="background: white; padding: 15px; border-radius: 20px; border: 4px solid #ff4d8d; line-height: 0; margin-bottom: 20px;">
+            <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExajQxZ21haHpranQ1cDdlM3hla2dtcDh0OTM5NGVkcnBjZjNkaXl0dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/yc2pHdAoxVOrJ2m5Ha/giphy.gif" width="250" style="border-radius: 10px;">
+        </div>
+        <p style="font-size: 24px; color: #d81b60; font-weight: bold; margin-bottom: 20px;">Я тебе дуже кохаю! ❤️</p>
+        <button class="btn next-btn" onclick="nextPage()">Далі ❤️</button>
+    </div>
+
+    <div class="container final-screen" id="finalScreen2">
+        <h2 class="final-header">❤️ З Днем Святого Валентина, кохана! ❤️❤️❤️</h2>
+
+        <div class="magic-card">
+            <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExODV2dWZlMXU5Ymsxc3lyNzV3Nm4wZHI0a2h5b3o3cHQzb3RhYzVzNSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/kZqbBT64ECtjy/giphy.gif" class="cat-gif-top">
+            
+            <div class="divider"></div>
+
+            <p>Ти робиш кожен мій день особливим. Дякую, що ти є у моєму житті. Я тебе дуже сильно кохаю моя Оленочка ❤️❤️</p>
+            
+            <span class="sparkles">✨💖✨</span>
+        </div>
+    </div>
+
+    <script>
+        let clicks = 0;
+        const maxClicks = 12;
+        let isPlaying = false;
+
+        function moveNoBtn() {
+            const btn = document.getElementById('noBtn');
+            btn.style.position = 'fixed';
+            btn.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+            btn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+        }
+
+        function handleTap(event) {
+            const wrapper = document.getElementById('envWrapper');
+            const seal = document.getElementById('seal');
+            const bar = document.getElementById('progressBar');
+            const box = document.getElementById('progressBox');
+            const music = document.getElementById('bgMusic');
+
+            if (!isPlaying) {
+                isPlaying = true;
+                box.style.display = 'block';
+                document.getElementById('noBtn').style.display = 'none';
+                
+                if (music) {
+                    music.play().catch(e => console.log("Музыка активирована"));
+                }
+            }
+
+            clicks++;
+            wrapper.classList.remove('shake');
+            void wrapper.offsetWidth;
+            wrapper.classList.add('shake');
+            seal.style.transform = `translateX(-50%) scale(${1 + clicks * 0.1})`;
+            bar.style.width = (clicks / maxClicks) * 100 + "%";
+
+            const p = document.createElement('div');
+            p.className = 'heart-particle-click';
+            p.innerText = '❤️';
+            p.style.left = event.pageX + 'px';
+            p.style.top = event.pageY + 'px';
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1000);
+
+            if (clicks >= maxClicks) { finish(); }
+        }
+
+        function spawnHeartRandom() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle-final');
+            const icons = ['❤️', '💖', '🌸', '🌹', '😸', '😻'];
+            heart.innerText = icons[Math.floor(Math.random() * icons.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '105vh';
+            heart.style.fontSize = (15 + Math.random() * 25) + 'px';
+            const duration = 3 + Math.random() * 3; 
+            heart.style.animationDuration = duration + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), duration * 1000);
+        }
+
+        function finish() {
+            document.getElementById('seal').style.display = 'none';
+            document.getElementById('envWrapper').classList.add('open');
+            document.getElementById('yesBtn').style.display = 'none';
+            document.getElementById('progressBox').style.display = 'none';
+            document.getElementById('peekingCat').style.display = 'none';
+
+            setTimeout(() => {
+                document.getElementById('gameScreen').style.opacity = '0';
+                document.getElementById('gameScreen').style.transition = '0.5s';
+                setTimeout(() => {
+                    document.getElementById('gameScreen').style.display = 'none';
+                    document.getElementById('finalScreen').style.display = 'flex';
+                    setInterval(spawnHeartRandom, 150); 
+                }, 500);
+            }, 2000);
+        }
+
+        function nextPage() {
+            const screen1 = document.getElementById('finalScreen');
+            const screen2 = document.getElementById('finalScreen2');
+            screen1.style.opacity = '0';
+            setTimeout(() => {
+                screen1.style.display = 'none';
+                screen2.style.display = 'flex';
+                screen2.style.opacity = '0';
+                setTimeout(() => { screen2.style.opacity = '1'; }, 50);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
